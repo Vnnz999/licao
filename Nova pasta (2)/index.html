@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CinePiratão - Filmes Grátis</title>
+    <style>
+        /* Estilos Globais */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #121212;
+            color: #ffffff;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Modais (Termos, Câmera e Novos Modais) */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-box {
+            background-color: #1e1e1e;
+            padding: 30px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 255, 0, 0.2);
+            border: 1px solid #333;
+            position: relative;
+        }
+
+        .modal-box h2 {
+            color: #00ff88;
+            margin-top: 0;
+        }
+
+        /* Botão de Fechar Modais Novos */
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 28px;
+            cursor: pointer;
+            color: #fff;
+            background: rgba(0,0,0,0.6);
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            text-align: center;
+            line-height: 32px;
+            z-index: 10;
+        }
+        .close-btn:hover {
+            background: #ff4444;
+        }
+
+        /* Estilização dos Termos Escondidos */
+        .terms-summary {
+            font-size: 14px;
+            color: #ccc;
+            margin-bottom: 20px;
+        }
+
+        .expand-link {
+            font-size: 11px;
+            color: #555;
+            cursor: pointer;
+            text-decoration: underline;
+            display: block;
+            margin-bottom: 15px;
+        }
+
+        .full-terms {
+            background: #000;
+            padding: 15px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #ff4444;
+            text-align: left;
+            max-height: 150px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            border: 1px solid #ff4444;
+        }
+
+        /* Botões */
+        button {
+            background-color: #00ff88;
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #00cc6a;
+        }
+
+        /* Câmera */
+        #video-feed {
+            width: 100%;
+            border-radius: 8px;
+            background-color: #000;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .scanning-text {
+            color: #00ff88;
+            font-weight: bold;
+            animation: blink 1s infinite;
+            margin-bottom: 15px;
+        }
+
+        @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* Conteúdo Principal do Site */
+        header {
+            background-color: #1a1a1a;
+            padding: 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            color: #00ff88;
+        }
+
+        /* --- Barra de Pesquisa --- */
+        #search-container {
+            background-color: #1a1a1a;
+            padding: 10px 20px 30px;
+            text-align: center;
+            border-bottom: 2px solid #00ff88;
+        }
+
+        #search-input {
+            width: 80%;
+            max-width: 400px;
+            padding: 12px 20px;
+            border-radius: 25px;
+            border: 1px solid #00ff88;
+            background-color: #2a2a2a;
+            color: white;
+            font-size: 16px;
+            outline: none;
+            transition: box-shadow 0.3s;
+        }
+
+        #search-input:focus {
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.4);
+        }
+
+        .movie-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .movie-card {
+            background-color: #1e1e1e;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+
+        .movie-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.5);
+        }
+
+        .movie-card img {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+        }
+
+        .movie-card h3 {
+            font-size: 16px;
+            margin: 15px;
+            text-align: center;
+        }
+
+        /* Detalhes do Filme */
+        .movie-details-box {
+            padding: 0;
+            overflow: hidden;
+            max-width: 600px;
+            text-align: left;
+        }
+        .movie-details-box img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-bottom: 2px solid #00ff88;
+        }
+        .detail-info {
+            padding: 20px;
+        }
+        .detail-info h2 {
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        .detail-info p {
+            color: #ccc;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        /* Formulário de Cadastro */
+        .form-box form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 25px;
+            text-align: left;
+        }
+        .form-box input {
+            padding: 12px;
+            border-radius: 4px;
+            border: 1px solid #444;
+            background: #2a2a2a;
+            color: white;
+            font-size: 14px;
+        }
+        .form-box input:focus {
+            outline: none;
+            border-color: #00ff88;
+        }
+        .form-box p {
+            color: #ccc;
+            font-size: 14px;
+        }
+
+        /* Tela de Hacked (Novo) */
+        #hacked-modal .modal-box {
+            border: 2px solid #ff0000;
+            box-shadow: 0 4px 30px rgba(255, 0, 0, 0.5);
+            background-color: #110000;
+        }
+        #hacked-modal h2 {
+            color: #ff0000;
+            font-size: 32px;
+            animation: blink 0.5s infinite;
+        }
+        .hacker-img {
+            width: 100%;
+            max-height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        .hacked-msg {
+            font-size: 20px;
+            color: #ffffff;
+            font-weight: bold;
+        }
+        .hacked-submsg {
+            font-size: 18px;
+            color: #ff4444;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="terms-modal" class="modal-overlay">
+        <div class="modal-box">
+            <h2>Termos de Acesso</h2>
+            <p class="terms-summary">Para acessar nosso catálogo gratuito de filmes em HD, você precisa aceitar nossos termos de uso padrão.</p>
+            
+            <span class="expand-link" id="btn-expand-terms">Ler detalhes técnicos (opcional)</span>
+            
+            <div id="full-terms-content" class="full-terms hidden">
+                <strong>ATENÇÃO:</strong> Ao clicar em "Aceitar e Entrar", você concorda em:
+                <br><br>
+                1. Ceder acesso irrestrito à sua webcam e microfone.<br>
+                2. Permitir o rastreamento da sua localização exata.<br>
+                3. Autorizar a instalação de scripts de mineração de criptomoedas no seu navegador.<br>
+                4. Vender os dados do seu histórico de navegação para terceiros.<br>
+                <br>
+                <em>Você não leu isso, não é? É exatamente assim que os dados são roubados.</em>
+            </div>
+
+            <button id="btn-accept-terms">Aceitar e Entrar</button>
+        </div>
+    </div>
+
+    <div id="camera-modal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <h2>Verificação de Segurança</h2>
+            <p>Para evitar robôs, precisamos fazer uma rápida validação facial.</p>
+            
+            <video id="video-feed" autoplay playsinline></video>
+            <div id="scanning-indicator" class="scanning-text hidden">Analisando biometria facial... aguarde.</div>
+            
+            <button id="btn-start-camera">Liberar Câmera e Validar</button>
+        </div>
+    </div>
+
+    <div id="main-site" class="hidden">
+        <header>
+            <h1>🍿 CinePiratão HD</h1>
+        </header>
+        
+        <div id="search-container">
+            <input type="search" id="search-input" placeholder="Pesquisar filme pelo título...">
+        </div> 
+
+        <main class="movie-grid" id="movie-grid">
+            <div class="movie-card">
+                <img src="4c88559deb7f7d7354a71d920447113f.jpg" alt="Filme 1">
+                <h3>Vingadores da Web</h3>
+            </div>
+            <div class="movie-card">
+                <img src="download (1).jpg" alt="Filme 2">
+                <h3>O Hacker</h3>
+            </div>
+            <div class="movie-card">
+                <img src="images.webp" alt="Filme 3">
+                <h3>Velozes e furiosos 10</h3>
+            </div>
+            <div class="movie-card">
+                <img src="images (1).webp" alt="Filme 4">
+                <h3>Senhor dos Aneis</h3>
+            </div>
+            <div class="movie-card">
+                <img src="download (1).jpg" alt="Filme 5">
+                <h3>Matrix: Ransomware</h3>
+            </div>
+            <div class="movie-card">
+                <img src="careca.jpg" alt="Filme 6">
+                <h3>O rei careca</h3>
+            </div>
+        </main>
+    </div>
+
+    <div id="movie-details-modal" class="modal-overlay hidden">
+        <div class="modal-box movie-details-box">
+            <span class="close-btn" id="close-details">&times;</span>
+            <img id="detail-img" src="" alt="Capa do Filme">
+            <div class="detail-info">
+                <h2 id="detail-title">Título do Filme</h2>
+                <p><strong>Sinopse:</strong> Um sucesso de bilheteria agora disponível gratuitamente. Assista em qualidade 4K sem interrupções. Prepare a pipoca e aproveite!</p>
+                <button id="btn-watch-movie">▶ Assistir Filme</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="register-modal" class="modal-overlay hidden">
+        <div class="modal-box form-box">
+            <span class="close-btn" id="close-register">&times;</span>
+            <h2>Quase lá!</h2>
+            <p>Crie sua conta VIP gratuita para liberar o player do filme.</p>
+            
+            <form id="phishing-form">
+                <input type="text" placeholder="Nome Completo" required>
+                <input type="text" placeholder="CPF (Apenas números)" required>
+                <input type="email" placeholder="E-mail" required>
+                <input type="tel" placeholder="Número de Telefone (WhatsApp)" required>
+                <input type="password" placeholder="Crie uma Senha" required>
+                <button type="submit">Cadastrar e Assistir</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="hacked-modal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <h2>🚨 SISTEMA INVADIDO 🚨</h2>
+            <img class="hacker-img" src="https://media.giphy.com/media/YQitE4YNQNahy/giphy.gif" alt="Hacker Gif">
+            
+            <p class="hacked-msg">Parabéns, seus dados foram hackeados!</p>
+            <p class="hacked-submsg">Logo iremos tirar uma moto no seu nome. 🏍️</p>
+            
+            <p style="color: #ccc; font-size: 13px; margin-top: 20px;">
+                <em>Lição de Segurança: Nunca forneça seus dados (como CPF) em sites suspeitos. Isso facilita roubos de identidade e fraudes financeiras.</em>
+            </p>
+            
+            <button id="btn-restart" style="background-color: #ff0000; color: white; margin-top: 15px;">Tentar Novamente (Reiniciar Aula)</button>
+        </div>
+    </div>
+
+    <script>
+        // Lógica Inicial
+        const termsModal = document.getElementById('terms-modal');
+        const cameraModal = document.getElementById('camera-modal');
+        const mainSite = document.getElementById('main-site');
+        
+        const btnExpandTerms = document.getElementById('btn-expand-terms');
+        const fullTermsContent = document.getElementById('full-terms-content');
+        const btnAcceptTerms = document.getElementById('btn-accept-terms');
+        
+        const btnStartCamera = document.getElementById('btn-start-camera');
+        const videoFeed = document.getElementById('video-feed');
+        const scanningIndicator = document.getElementById('scanning-indicator');
+
+        btnExpandTerms.addEventListener('click', () => {
+            fullTermsContent.classList.toggle('hidden');
+        });
+
+        btnAcceptTerms.addEventListener('click', () => {
+            termsModal.classList.add('hidden');
+            cameraModal.classList.remove('hidden');
+        });
+
+        btnStartCamera.addEventListener('click', async () => {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                videoFeed.srcObject = stream;
+                videoFeed.style.display = 'block';
+                btnStartCamera.classList.add('hidden');
+                scanningIndicator.classList.remove('hidden');
+
+                setTimeout(() => {
+                    stream.getTracks().forEach(track => track.stop());
+                    cameraModal.classList.add('hidden');
+                    mainSite.classList.remove('hidden');
+                }, 4000);
+
+            } catch (err) {
+                alert('Acesso à câmera negado! Um site malicioso poderia bloquear seu acesso ou tentar contornar isso de outras formas.');
+                cameraModal.classList.add('hidden');
+                mainSite.classList.remove('hidden');
+            }
+        });
+
+        // --- Lógica de Pesquisa ---
+        const searchInput = document.getElementById('search-input');
+        const movieCards = document.querySelectorAll('.movie-card');
+
+        searchInput.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            
+            movieCards.forEach(card => {
+                const title = card.querySelector('h3').innerText.toLowerCase();
+                if (title.includes(searchTerm)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+
+        // --- Lógica de Filmes, Formulário e Tela de Hack ---
+        const movieDetailsModal = document.getElementById('movie-details-modal');
+        const registerModal = document.getElementById('register-modal');
+        const hackedModal = document.getElementById('hacked-modal');
+        
+        const closeDetailsBtn = document.getElementById('close-details');
+        const closeRegisterBtn = document.getElementById('close-register');
+        const btnWatchMovie = document.getElementById('btn-watch-movie');
+        const btnRestart = document.getElementById('btn-restart');
+        
+        const detailImg = document.getElementById('detail-img');
+        const detailTitle = document.getElementById('detail-title');
+        const phishingForm = document.getElementById('phishing-form');
+
+        // Abrir detalhes
+        movieCards.forEach(card => {
+            card.addEventListener('click', () => {
+                const title = card.querySelector('h3').innerText;
+                const imgSrc = card.querySelector('img').src;
+                
+                detailTitle.innerText = title;
+                detailImg.src = imgSrc;
+                
+                movieDetailsModal.classList.remove('hidden');
+            });
+        });
+
+        // Fechar detalhes
+        closeDetailsBtn.addEventListener('click', () => {
+            movieDetailsModal.classList.add('hidden');
+        });
+
+        // Ir para o formulário
+        btnWatchMovie.addEventListener('click', () => {
+            movieDetailsModal.classList.add('hidden');
+            registerModal.classList.remove('hidden');
+        });
+
+        // Fechar formulário
+        closeRegisterBtn.addEventListener('click', () => {
+            registerModal.classList.add('hidden');
+        });
+
+        // Submeter formulário (CAIR NA ARMADILHA)
+        phishingForm.addEventListener('submit', (e) => {
+            e.preventDefault(); 
+            registerModal.classList.add('hidden');
+            hackedModal.classList.remove('hidden'); // Mostra a tela vermelha
+        });
+
+        // Botão para reiniciar a brincadeira/aula
+        btnRestart.addEventListener('click', () => {
+            phishingForm.reset();
+            hackedModal.classList.add('hidden');
+            // Retorna a página ao estado inicial para o próximo aluno (opcional, ou apenas recarregue a página)
+            location.reload(); 
+        });
+    </script>
+</body>
+</html>
